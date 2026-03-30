@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Tugas Mahasiswa 📚</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            color: #333;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        h2.main-title {
+            text-align: center;
+            color: #4a4e69;
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 28px;
+        }
+
+        h2.main-title span {
+            color: #6c5ce7;
+        }
+
+        /* Gaya Formulir */
+        #taskForm {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .input-label span {
+            font-size: 1.1em;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            background-color: #f9fbfd;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #6c5ce7;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(108, 92, 231, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        #submitBtn {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        #submitBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.3);
+        }
+
+        #submitBtn:active {
+            transform: translateY(1px);
+        }
+
+        /* Gaya Daftar Tugas */
+        #taskListArea {
+            margin-top: 20px;
+        }
+
+        h3.list-title {
+            color: #4a4e69;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 22px;
+            border-bottom: 2px solid #e0e6ed;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Kartu Tugas (HTML yang akan disuntikkan secara dinamis) */
+        .task-item {
+            background-color: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.4s ease-out;
+            opacity: 0;
+            transform: translateY(20px);
+            border-left: 8px solid #6c5ce7; /* Warna aksen default */
+        }
+
+        .task-item.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .task-item.fade-out {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .task-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            line-height: 1.3;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-deadline {
+            font-size: 14px;
+            color: white;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ff7675 0%, #fab1a0 100%);
+            padding: 6px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .task-desc {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            background-color: #f9fbfd;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e0e6ed;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .task-desc span { margin-top: 2px; }
+
+        .done-btn {
+            background-color: #00b894;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+        }
+
+        .done-btn:hover {
+            background-color: #009c7d;
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3);
+        }
+
+        /* Variasi Warna Aksen Kartu */
+        .task-item:nth-child(4n+1) { border-left-color: #6c5ce7; }
+        .task-item:nth-child(4n+2) { border-left-color: #00cec9; }
+        .task-item:nth-child(4n+3) { border-left-color: #ff9f43; }
+        .task-item:nth-child(4n+4) { border-left-color: #e84393; }
+
+        /* Pesan Empty State */
+        #emptyStateMessage {
+            text-align: center;
+            color: #888;
+            padding: 30px;
+            font-style: italic;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2 class="main-title">🎯 Jurnal Tugas <span>Mahasiswa</span></h2>
+        
+        <form id="taskForm">
+            <div class="input-group">
+                <label for="matkul" class="input-label"><span>🎓</span> Mata Kuliah</label>
+                <input type="text" id="matkul" placeholder="Contoh: Pemrograman Web Lanjut" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="deadline" class="input-label"><span>⏰</span> Tenggat Waktu (Deadline)</label>
+                <input type="date" id="deadline" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="keterangan" class="input-label"><span>📝</span> Detail Tugas & Catatan</label>
+                <textarea id="keterangan" placeholder="Contoh: Membuat API dengan Node.js dan MongoDB..." required></textarea>
+            </div>
+            
+            <button type="submit" id="submitBtn">🚀 Tambahkan ke Daftar Jurnal</button>
+        </form>
+
+        <div id="taskListArea">
+            <h3 class="list-title">📋 Daftar Tugas Anda</h3>
+            <div id="emptyStateMessage">Belum ada tugas. Tambahkan tugas baru di atas! ✨</div>
+            <div id="taskList">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const taskForm = document.getElementById('taskForm');
+        const taskList = document.getElementById('taskList');
+        const emptyStateMessage = document.getElementById('emptyStateMessage');
+
+        // Fungsi utama untuk menambahkan tugas
+        taskForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Mencegah reload halaman
+
+            // 1. Mengambil data dari inputan
+            const matkul = document.getElementById('matkul').value;
+            const deadline = document.getElementById('deadline').value;
+            const keterangan = document.getElementById('keterangan').value;
+
+            // Sembunyikan pesan empty state jika ini tugas pertama
+            if (taskList.children.length === 0) {
+                emptyStateMessage.style.display = 'none';
+            }
+
+            // 2. Membuat elemen utama kartu tugas
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task-item'; // Menambahkan kelas dasar
+
+            // 3. Merakit struktur codingan HTML baru di memori
+            taskDiv.innerHTML = `
+                <div class="task-header">
+                    <div class="task-title">📘 <span>${matkul}</span></div>
+                    <div class="task-deadline">⏳ ${deadline}</div>
+                </div>
+                <div class="task-desc"><span>✍️</span> ${keterangan}</div>
+                <button class="done-btn" onclick="selesaikanTugas(this)">Selesai ✅</button>
+            `;
+
+            // 4. Menyuntikkan codingan HTML baru tersebut ke dalam halaman
+            taskList.prepend(taskDiv); // Gunakan prepend agar tugas terbaru muncul di paling atas
+
+            // Sedikit delay lalu tambahkan kelas 'show' untuk efek animasi muncul
+            setTimeout(() => {
+                taskDiv.classList.add('show');
+            }, 10);
+
+            // Bersihkan form
+            taskForm.reset();
+        });
+
+        // 5. Fungsi untuk menghilangkan codingan HTML tugas dari halaman
+        function selesaikanTugas(tombolSelesai) {
+            // Dapatkan elemen induk kartu tugas (div .task-item)
+            const elemenTugas = tombolSelesai.parentElement;
+
+            // Tambahkan kelas animasi fade-out
+            elemenTugas.classList.add('fade-out');
+
+            // Tunggu hingga animasi selesai (400ms sesuai CSS) sebelum benar-benar menghapusnya
+            setTimeout(() => {
+                elemenTugas.remove();
+
+                // Tampilkan kembali pesan empty state jika semua tugas sudah selesai
+                if (taskList.children.length === 0) {
+                    emptyStateMessage.style.display = 'block';
+                }
+            }, 400);
+        }
+    </script>
+
+</body>
+</html>
